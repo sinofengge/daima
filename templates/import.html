@@ -1,0 +1,81 @@
+<!-- templates/import.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header animate-fadeIn">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1><i class="bi bi-upload me-2"></i>批量导入药品</h1>
+            <p class="mb-0">通过 Excel 批量导入药品数据</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{{ url_for('index') }}" class="btn btn-light">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 animate-fadeIn">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-file-earmark-excel me-2"></i>上传 Excel 文件</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-4 text-center">
+                        <i class="bi bi-file-earmark-excel display-1 text-success"></i>
+                        <p class="mt-3 text-muted">支持 .xlsx 格式，列顺序：ID, 名称, 分类, 库存, 价格, 过期日期, 生产商</p>
+                        <input type="file" name="file" class="form-control mt-3" accept=".xlsx,.xls" required>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-upload me-2"></i>开始导入
+                        </button>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <h5><i class="bi bi-info-circle me-2"></i>Excel 格式说明</h5>
+                <div class="table-container mt-3">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>名称</th>
+                                <th>分类</th>
+                                <th>库存</th>
+                                <th>价格</th>
+                                <th>过期日期</th>
+                                <th>生产商</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>阿莫西林</td>
+                                <td>抗生素</td>
+                                <td>100</td>
+                                <td>15.5</td>
+                                <td>2027-01-01</td>
+                                <td>某某制药</td>
+                            </tr>
+                            <tr>
+                                <td>布洛芬</td>
+                                <td>非处方</td>
+                                <td>50</td>
+                                <td>8.0</td>
+                                <td>2026-06-15</td>
+                                <td>某某药业</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted small mt-2">
+                    <i class="bi bi-lightbulb me-1"></i>提示：过期日期请使用 YYYY-MM-DD 格式。第一行为表头。
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

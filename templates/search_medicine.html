@@ -1,0 +1,134 @@
+<!-- templates/search_medicine.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header animate-fadeUp">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h1><i class="bi bi-search me-2"></i>高级搜索</h1>
+            <p class="mb-0">多条件组合查询药品批次</p>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{{ url_for('index') }}" class="btn btn-light">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card animate-fadeUp mb-4">
+    <div class="card-header">
+        <h3 class="mb-0"><i class="bi bi-funnel me-2"></i>筛选条件</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('search_medicine') }}">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">药品名称</label>
+                    <input type="text" name="name" class="form-control" placeholder="输入名称关键词...">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">药品分类</label>
+                    <select name="category" class="form-select">
+                        <option value="">-- 全部分类 --</option>
+                        {% for cat in all_categories %}
+                        <option value="{{ cat.name }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">最小库存</label>
+                    <input type="number" name="min_stock" class="form-control" placeholder="如：10">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">最大库存</label>
+                    <input type="number" name="max_stock" class="form-control" placeholder="如：100">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">有效期起</label>
+                    <input type="date" name="min_expiry" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">有效期止</label>
+                    <input type="date" name="max_expiry" class="form-control">
+                </div>
+                <div class="col-12 text-center">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search me-1"></i>搜索
+                    </button>
+                    <a href="{{ url_for('search_medicine') }}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle me-1"></i>清除
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if batches %}
+<div class="card animate-fadeUp">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">搜索结果 <span class="badge bg-light text-dark">{{ batches|length }} 条</span></h3>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>批次ID</th>
+                        <th>药品名称</th>
+                        <th>分类</th>
+                        <th>批次库存</th>
+                        <th>单价</th>
+                        <th>过期日期</th>
+                        <th>生产商</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for batch in batches %}
+                    {% set m = batch.medicine %}
+                    <tr class="{% if batch.stock_quantity < 10 %}table-warning{% elif batch.expiry_date < now %}table-danger{% elif batch.expiry_date <= thirty_days %}table-warning{% endif %}">
+                        <td style="color:var(--text-muted);font-size:0.8rem;">#{{ batch.id }}</td>
+                        <td style="font-weight:600;">{{ m.name }}</td>
+                        <td><span class="badge" style="background:rgba(92,107,192,0.12);color:var(--primary);">{{ m.category }}</span></td>
+                        <td>
+                            {% if batch.stock_quantity < 10 %}
+                                <span class="badge" style="background:rgba(239,83,80,0.12);color:#ef5350;">{{ batch.stock_quantity }} ⚠️</span>
+                            {% else %}
+                                <span class="badge" style="background:rgba(38,166,154,0.12);color:#26a69a;">{{ batch.stock_quantity }}</span>
+                            {% endif %}
+                        </td>
+                        <td>¥{{ "%.2f"|format(m.price) }}</td>
+                        <td>
+                            {% if batch.expiry_date < now %}
+                                <span class="badge" style="background:rgba(239,83,80,0.15);color:#c62828;border:1px solid rgba(198,40,40,0.3);">{{ batch.expiry_date }} 🔴 已过期</span>
+                            {% elif batch.expiry_date <= thirty_days %}
+                                <span class="badge" style="background:rgba(255,112,67,0.15);color:#e65100;border:1px solid rgba(230,81,0,0.3);">{{ batch.expiry_date }} 🟠 30天内过期</span>
+                            {% elif batch.expiry_date <= three_months %}
+                                <span class="badge" style="background:rgba(255,179,0,0.15);color:#e65100;border:1px solid rgba(230,81,0,0.3);">{{ batch.expiry_date }} 🟡 3个月内过期</span>
+                            {% else %}
+                                <span style="color:#26a69a;font-size:0.85rem;">{{ batch.expiry_date }} 🟢</span>
+                            {% endif %}
+                        </td>
+                        <td style="color:var(--text-muted);font-size:0.85rem;">{{ m.manufacturer }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('edit_batch', id=batch.id) }}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% elif request.method == 'POST' %}
+<div class="alert alert-info text-center animate-fadeUp">
+    <i class="bi bi-search me-2"></i>没有找到符合条件的批次
+</div>
+{% endif %}
+{% endblock %}

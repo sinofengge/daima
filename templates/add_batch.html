@@ -1,0 +1,45 @@
+<!-- templates/add_batch.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card animate-fadeUp">
+            <div class="card-header" style="background: linear-gradient(135deg, #26a69a, #4db6ac);">
+                <h3 class="text-center mb-0"><i class="bi bi-box-seam me-2"></i>批次入库</h3>
+            </div>
+            <div class="card-body">
+                <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+                    为「<strong style="color:var(--primary);">{{ medicine.name }}</strong>」添加新批次
+                </p>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="expiry_date" class="form-label">批次过期日期</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="stock_quantity" class="form-label">入库数量</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-box"></i></span>
+                            <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" min="1" required placeholder="请输入入库数量">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-flex justify-content-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left-circle me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>确认入库
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

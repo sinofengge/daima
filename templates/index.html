@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header animate-fadeUp">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+            <h1><span class="icon"><i class="bi bi-inbox"></i></span>批次列表</h1>
+            <p>所有药品批次库存一览，过期预警精确到每个批次</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('add_medicine') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i>添加药品
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card animate-fadeUp">
+    <div class="card-header">
+        <h3>
+            <i class="bi bi-list-ul"></i>批次明细
+            <span class="badge" style="background:rgba(255,255,255,0.25);margin-left:0.5rem;">{{ batches|length }} 条</span>
+        </h3>
+    </div>
+    <div class="card-body p-0">
+        {% if batches %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>批次ID</th>
+                        <th>药品名称</th>
+                        <th>分类</th>
+                        <th>批次库存</th>
+                        <th>单价</th>
+                        <th>过期日期</th>
+                        <th>生产商</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for batch in batches %}
+                    {% set medicine = batch.medicine %}
+                    <tr class="{% if batch.expiry_date < now %}table-danger{% elif batch.expiry_date <= thirty_days %}table-warning{% endif %}">
+                        <td style="color:var(--text-muted);font-size:0.8rem;">#{{ batch.id }}</td>
+                        <td style="font-weight:600;">{{ medicine.name }}</td>
+                        <td>
+                            <span class="badge" style="background:rgba(92,107,192,0.12);color:var(--primary);">{{ medicine.category }}</span>
+                        </td>
+                        <td>
+                            {% if batch.stock_quantity < 10 %}
+                                <span class="badge" style="background:rgba(239,83,80,0.12);color:#ef5350;">{{ batch.stock_quantity }} ⚠️</span>
+                            {% elif batch.stock_quantity < 20 %}
+                                <span class="badge" style="background:rgba(255,179,0,0.12);color:#e65100;">{{ batch.stock_quantity }}</span>
+                            {% else %}
+                                <span class="badge" style="background:rgba(38,166,154,0.12);color:#26a69a;">{{ batch.stock_quantity }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="font-weight:600;">¥{{ "%.2f"|format(medicine.price) }}</td>
+                        <td>
+                            {% if batch.expiry_date < now %}
+                                <span class="badge" style="background:rgba(239,83,80,0.15);color:#c62828;border:1px solid rgba(198,40,40,0.3);">{{ batch.expiry_date }} 🔴 已过期</span>
+                            {% elif batch.expiry_date <= thirty_days %}
+                                <span class="badge" style="background:rgba(255,112,67,0.15);color:#e65100;border:1px solid rgba(230,81,0,0.3);">{{ batch.expiry_date }} 🟠 30天内过期</span>
+                            {% elif batch.expiry_date <= three_months %}
+                                <span class="badge" style="background:rgba(255,179,0,0.15);color:#e65100;border:1px solid rgba(230,81,0,0.3);">{{ batch.expiry_date }} 🟡 3个月内过期</span>
+                            {% else %}
+                                <span style="color:#26a69a;font-size:0.85rem;">{{ batch.expiry_date }} 🟢</span>
+                            {% endif %}
+                        </td>
+                        <td style="color:var(--text-muted);font-size:0.85rem;">{{ medicine.manufacturer }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{{ url_for('add_batch', medicine_id=medicine.id) }}" class="btn btn-sm btn-outline-info" title="批次入库">
+                                    <i class="bi bi-plus-circle"></i>
+                                </a>
+                                <a href="{{ url_for('edit_batch', id=batch.id) }}" class="btn btn-sm btn-outline-warning" title="编辑">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                {% if current_user.is_admin %}
+                                <a href="{{ url_for('delete_batch', id=batch.id) }}" class="btn btn-sm btn-outline-danger" title="删除" onclick="return confirm('确定删除该批次？')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size:3rem;opacity:0.2;color:var(--primary);"></i>
+            <p class="mt-3 mb-1 fw-bold">暂无批次数据</p>
+            <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:0;">点击右上角「添加药品」添加药品种类和批次</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if batches %}
+<a href="{{ url_for('add_medicine') }}" class="floating-btn"><i class="bi bi-plus-lg"></i></a>
+{% endif %}
+{% endblock %}

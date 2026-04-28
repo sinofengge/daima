@@ -1,0 +1,90 @@
+<!-- templates/add_medicine.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card animate-fadeUp">
+            <div class="card-header">
+                <h3 class="text-center mb-0"><i class="bi bi-plus-circle me-2"></i>添加药品种类</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">药品名称</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-capsule"></i></span>
+                                <input type="text" class="form-control" id="name" name="name" required placeholder="如：布洛芬">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">分类</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-tag"></i></span>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="">请选择分类</option>
+                                    {% for cat in categories %}
+                                    <option value="{{ cat.name }}">{{ cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">单价（元）</label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" step="0.01" class="form-control" id="price" name="price" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="manufacturer" class="form-label">生产商</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                <input type="text" class="form-control" id="manufacturer" name="manufacturer" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="margin: 1.5rem 0;">
+                    <h5 style="color:var(--primary);font-weight:600;margin-bottom:1rem;">
+                        <i class="bi bi-box-seam me-1"></i>首批次入库（可选）
+                    </h5>
+                    <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">
+                        如果该药品已经有库存，可以在这里直接录入第一批次的过期日期和库存数量
+                    </p>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry_date" class="form-label">批次过期日期</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                <input type="date" class="form-control" id="expiry_date" name="expiry_date">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="stock_quantity" class="form-label">批次库存数量</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-box"></i></span>
+                                <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" min="0" placeholder="留空则暂无库存">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary me-md-2">
+                            <i class="bi bi-arrow-left-circle me-1"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>添加
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+<!-- templates/history.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header animate-fadeUp">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h1><i class="bi bi-clock-history me-2"></i>操作历史</h1>
+            <p class="mb-0">查看系统的所有操作记录</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ url_for('index') }}" class="btn btn-light">
+                <i class="bi bi-arrow-left-circle me-1"></i>返回首页
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card animate-fadeUp">
+    <div class="card-header">
+        <h3 class="text-center mb-0">操作记录</h3>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-container">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>操作</th>
+                        <th>记录ID</th>
+                        <th>变更内容</th>
+                        <th>操作用户</th>
+                        <th>操作时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.id }}</td>
+                        <td>
+                            {% if log.action == '添加' or log.action == '入库' %}
+                                <span class="badge bg-success">{{ log.action }}</span>
+                            {% elif log.action == '更新' %}
+                                <span class="badge bg-primary">{{ log.action }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ log.action }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.record_id }}</td>
+                        <td>
+                            {% if log.changes %}
+                                <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#m{{ log.id }}">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            {% else %}
+                                <span class="text-muted">无</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.user.username }}</td>
+                        <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('delete_log', id=log.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('确定删除该记录？')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{# 详情弹窗 #}
+{% for log in logs %}
+{% if log.changes %}
+<div class="modal fade" id="m{{ log.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">变更详情 #{{ log.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre style="margin:0;white-space:pre-wrap;word-break:break-all;">{{ log.changes | format_changes | safe }}</pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

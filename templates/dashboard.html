@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header animate-fadeUp">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+            <h1><span class="icon"><i class="bi bi-grid"></i></span>仪表盘</h1>
+            <p>系统数据一览（按批次统计）</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('export_medicines') }}" class="btn btn-light">
+                <i class="bi bi-download"></i>导出Excel
+            </a>
+            <a href="{{ url_for('add_medicine') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i>添加药品
+            </a>
+        </div>
+    </div>
+</div>
+
+{# 统计卡片 #}
+<div class="row g-3 mb-4">
+    <div class="col-md-3 animate-fadeUp delay-1">
+        <div class="stat-card blue">
+            <div class="stat-icon blue"><i class="bi bi-inbox"></i></div>
+            <div>
+                <div class="stat-number">{{ total }}</div>
+                <div class="stat-title">药品种类数</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-fadeUp delay-2">
+        <div class="stat-card green">
+            <div class="stat-icon green"><i class="bi bi-box-seam"></i></div>
+            <div>
+                <div class="stat-number">{{ total_batches }}</div>
+                <div class="stat-title">库存批次数</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-fadeUp delay-3">
+        <div class="stat-card red">
+            <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+                <div class="stat-number">{{ low_stock_count }}</div>
+                <div class="stat-title">库存不足 (<10)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 animate-fadeUp delay-4">
+        <div class="stat-card orange">
+            <div class="stat-icon orange"><i class="bi bi-calendar-x"></i></div>
+            <div>
+                <div class="stat-number">{{ near_expiry_count }}</div>
+                <div class="stat-title">30天内过期</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# 图表 #}
+<div class="row g-3 mb-4">
+    <div class="col-md-6 animate-fadeUp">
+        <div class="card h-100">
+            <div class="card-header" style="background: linear-gradient(135deg, #5c6bc0, #3f51b5);">
+                <h3><i class="bi bi-bar-chart me-2"></i>各药品总库存</h3>
+            </div>
+            <div class="card-body">
+                <canvas id="stockBarChart" style="max-height:280px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 animate-fadeUp delay-2">
+        <div class="card h-100">
+            <div class="card-header" style="background: linear-gradient(135deg, #ab47bc, #7b1fa2);">
+                <h3><i class="bi bi-pie-chart me-2"></i>分类分布</h3>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryPieChart" style="max-height:280px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    {# 库存预警 #}
+    <div class="col-md-6 animate-fadeUp delay-2">
+        <div class="card h-100">
+            <div class="card-header" style="background: linear-gradient(135deg, #ef5350, #ff7043);">
+                <h3><i class="bi bi-exclamation-triangle me-2"></i>库存不足预警</h3>
+            </div>
+            <div class="card-body p-0">
+                {% if low_stock %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>药品</th>
+                                <th>批次过期</th>
+                                <th>库存</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for batch in low_stock %}
+                            <tr class="table-warning">
+                                <td style="font-weight:600;">{{ batch.medicine.name }}</td>
+                                <td style="font-size:0.85rem;">{{ batch.expiry_date }}</td>
+                                <td><span class="badge" style="background:rgba(239,83,80,0.12);color:#ef5350;">{{ batch.stock_quantity }} ⚠️</span></td>
+                                <td>
+                                    <a href="{{ url_for('edit_batch', id=batch.id) }}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-check-circle" style="font-size:2.5rem;color:#26a69a;"></i>
+                    <p class="mt-2 mb-0 fw-500" style="color:#26a69a;">所有批次库存充足 ✅</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# 近效期预警 #}
+    <div class="col-md-6 animate-fadeUp delay-3">
+        <div class="card h-100">
+            <div class="card-header" style="background: linear-gradient(135deg, #ff7043, #ff5722);">
+                <h3><i class="bi bi-calendar-x me-2"></i>近效期预警</h3>
+            </div>
+            <div class="card-body p-0">
+                {% if near_expiry %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>药品</th>
+                                <th>批次过期日期</th>
+                                <th>库存</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for batch in near_expiry %}
+                            <tr class="table-danger">
+                                <td style="font-weight:600;">{{ batch.medicine.name }}</td>
+                                <td class="text-danger fw-bold">{{ batch.expiry_date }}</td>
+                                <td>{{ batch.stock_quantity }}</td>
+                                <td>
+                                    <a href="{{ url_for('edit_batch', id=batch.id) }}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-check-circle" style="font-size:2.5rem;color:#26a69a;"></i>
+                    <p class="mt-2 mb-0 fw-500" style="color:#26a69a;">没有即将过期的批次 ✅</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# 分类概览 #}
+{% if categories %}
+<div class="card animate-fadeUp mt-4">
+    <div class="card-header" style="background: linear-gradient(135deg, #ab47bc, #5c6bc0);">
+        <h3><i class="bi bi-tags me-2"></i>分类概览</h3>
+    </div>
+    <div class="card-body">
+        <div class="row g-2">
+            {% for cat in categories %}
+            <div class="col-md-2 col-4">
+                <div class="text-center p-3 rounded" style="background:linear-gradient(135deg,rgba(92,107,192,0.08),rgba(92,107,192,0.04));border:1px solid rgba(92,107,192,0.12);">
+                    <div style="font-weight:700;color:var(--primary);font-size:0.95rem;">{{ cat.name }}</div>
+                    <div style="color:var(--text-muted);font-size:0.78rem;margin-top:0.2rem;">{{ cat.medicine_count }} 种药品</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="text-center mt-4 animate-fadeUp">
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+        <i class="bi bi-box-seam me-2"></i>查看全部批次
+    </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 柱状图
+    var barCtx = document.getElementById('stockBarChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ medicine_names | tojson_utf8 | safe }},
+            datasets: [{
+                label: '总库存',
+                data: {{ medicine_stocks | tojson_utf8 | safe }},
+                backgroundColor: 'rgba(92, 107, 192, 0.7)',
+                borderColor: 'rgba(92, 107, 192, 1)',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 5 } } }
+        }
+    });
+
+    // 饼图
+    var pieCtx = document.getElementById('categoryPieChart').getContext('2d');
+    var pieColors = [
+        'rgba(239, 83, 80, 0.8)',
+        'rgba(92, 107, 192, 0.8)',
+        'rgba(38, 166, 154, 0.8)',
+        'rgba(255, 179, 0, 0.8)',
+        'rgba(171, 71, 188, 0.8)',
+        'rgba(255, 112, 67, 0.8)'
+    ];
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_names | tojson_utf8 | safe }},
+            datasets: [{
+                data: {{ category_counts | tojson_utf8 | safe }},
+                backgroundColor: pieColors.slice(0, {{ category_names | length }}),
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { padding: 15, font: { size: 12 } } }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
